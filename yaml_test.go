@@ -68,3 +68,15 @@ func Test_yamlParser_parse(t *testing.T) {
 		})
 	}
 }
+
+func TestYAMLToJSONEscapesStrings(t *testing.T) {
+	input := []byte(`objects:
+  - json_data: "{\"key\": \"value\"}"
+    'quoted"key': "first\nsecond\\third"
+`)
+	got, err := yamlToJSON(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assert.JSONEq(t, `{"objects":[{"json_data":"{\"key\": \"value\"}","quoted\"key":"first\nsecond\\third"}]}`, string(got))
+}
