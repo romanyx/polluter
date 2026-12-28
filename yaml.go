@@ -2,7 +2,7 @@ package polluter
 
 import (
 	"bytes"
-	"fmt"
+	"encoding/json"
 	"io"
 	"io/ioutil"
 	"strconv"
@@ -57,7 +57,7 @@ func handleMapSlice(mapSlice yaml.MapSlice, buf *bytes.Buffer) {
 	first := true
 	indent := ""
 	for _, item := range mapSlice {
-		buf.WriteString(indent + "\"" + item.Key.(string) + "\"" + ":")
+		buf.WriteString(indent + formatValue(item.Key.(string)) + ":")
 		switch v := item.Value.(type) {
 		case yaml.MapSlice:
 			handleMapSlice(v, buf)
@@ -94,7 +94,8 @@ func handleMapSlice(mapSlice yaml.MapSlice, buf *bytes.Buffer) {
 func formatValue(typedYAMLObj interface{}) string {
 	switch typedVal := typedYAMLObj.(type) {
 	case string:
-		return fmt.Sprintf("\"%s\"", typedVal)
+		quoted, _ := json.Marshal(typedVal) // Marshaling a string cannot fail.
+		return string(quoted)
 	case int:
 		return strconv.FormatInt(int64(typedVal), 10)
 	case int64:
@@ -111,6 +112,4 @@ func formatValue(typedYAMLObj interface{}) string {
 	default:
 		return "null"
 	}
-
-	return ""
 }
